@@ -29,16 +29,26 @@ jobs:
           sudo apt-get update -y
           sudo apt-get install -y imagemagick
 
-      - name: Generate Notification Icon
+      - name: Generate App Icons
         run: |
-          convert www/icon.jpg \
-            -resize 96x96 \
-            -gravity center \
-            -background none \
-            -extent 96x96 \
-            -threshold 50% \
-            -negate \
-            www/notify-icon.png
+          mkdir -p res/icon/android
+          convert www/icon.jpg -resize 36x36 res/icon/android/ldpi.png
+          convert www/icon.jpg -resize 48x48 res/icon/android/mdpi.png
+          convert www/icon.jpg -resize 72x72 res/icon/android/hdpi.png
+          convert www/icon.jpg -resize 96x96 res/icon/android/xhdpi.png
+          convert www/icon.jpg -resize 144x144 res/icon/android/xxhdpi.png
+          convert www/icon.jpg -resize 192x192 res/icon/android/xxxhdpi.png
+          convert www/icon.jpg -resize 96x96 -colorspace Gray -threshold 50% -negate res/icon/android/ic_notification.png
+
+      - name: Generate Splash Screens
+        run: |
+          mkdir -p res/screen
+          convert -size 320x426 xc:'#0a0a0f' \( www/icon.jpg -resize 140x140 \) -gravity center -compose over -composite res/screen/splash-ldpi.png
+          convert -size 320x470 xc:'#0a0a0f' \( www/icon.jpg -resize 180x180 \) -gravity center -compose over -composite res/screen/splash-mdpi.png
+          convert -size 480x640 xc:'#0a0a0f' \( www/icon.jpg -resize 240x240 \) -gravity center -compose over -composite res/screen/splash-hdpi.png
+          convert -size 720x960 xc:'#0a0a0f' \( www/icon.jpg -resize 320x320 \) -gravity center -compose over -composite res/screen/splash-xhdpi.png
+          convert -size 960x1280 xc:'#0a0a0f' \( www/icon.jpg -resize 420x420 \) -gravity center -compose over -composite res/screen/splash-xxhdpi.png
+          convert -size 1280x1920 xc:'#0a0a0f' \( www/icon.jpg -resize 520x520 \) -gravity center -compose over -composite res/screen/splash-xxxhdpi.png
 
       - name: Install Cordova
         run: npm install -g cordova
@@ -49,10 +59,188 @@ jobs:
       - name: Add Android Platform
         run: cordova platform add android
 
-      - name: Copy Notification Icon
+      - name: Create Custom Notification Plugin
         run: |
-          mkdir -p platforms/android/app/src/main/res/drawable
-          cp www/notify-icon.png platforms/android/app/src/main/res/drawable/ic_notification.png
+          mkdir -p custom-plugin/src/android custom-plugin/www
+
+          cat > custom-plugin/plugin.xml << 'XEOF'
+<?xml version="1.0" encoding="UTF-8"?>
+<plugin xmlns="http://apache.org/cordova/ns/plugins/1.0" id="hamad-notification" version="1.0.0">
+  <name>HamadNotification</name>
+  <js-module src="www/notification.js" name="notification">
+    <clobbers target="hamadNotification" />
+  </js-module>
+  <platform name="android">
+    <config-file target="res/xml/config.xml" parent="/*">
+      <feature name="HamadNotification">
+        <param name="android-package" value="com.hamad.plugin.NotificationPlugin" />
+      </feature>
+    </config-file>
+    <config-file target="AndroidManifest.xml" parent="/*">
+      <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+      <uses-permission android:name="android.permission.VIBRATE" />
+    </config-file>
+    <source-file src="src/android/NotificationPlugin.java" target-dir="src/com/hamad/plugin" />
+  </platform>
+</plugin>
+XEOF
+
+          cat > custom-plugin/www/notification.js << 'XEOF'
+var exec = require('cordova/exec');
+module.exports = {
+  requestPermission: function (success, error) {
+    exec(success, error, 'HamadNotification', 'requestPermission', []);
+  },
+  notify: function (title, text, success, error) {
+    exec(success, error, 'HamadNotification', 'notify', [title, text]);
+  }
+};
+XEOF
+
+          cat > custom-plugin/src/android/NotificationPlugin.java << 'XEOF'
+package com.hamad.plugin;
+
+import android.Manifest;
+import android.app.NotificationChannel;
+import android.app.NotificationManager;
+import android.app.PendingIntent;
+import android.content.Context;
+import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
+import android.os.Build;
+
+import androidx.core.app.NotificationCompat;
+import androidx.core.app.NotificationManagerCompat;
+import androidx.core.content.ContextCompat;
+
+import org.apache.cordova.CallbackContext;
+import org.apache.cordova.CordovaPlugin;
+import org.json.JSONArray;
+
+import java.io.InputStream;
+
+public class NotificationPlugin extends CordovaPlugin {
+
+    private static final String CHANNEL_ID = "hamad_channel";
+    private CallbackContext permissionCallback;
+
+    @Override
+    public boolean execute(String action, JSONArray args, CallbackContext callbackContext) {
+        try {
+            if ("requestPermission".equals(action)) {
+                requestPermission(callbackContext);
+                return true;
+            }
+            if ("notify".equals(action)) {
+                String title = args.optString(0, "Hamad Alnizar");
+                String text = args.optString(1, "");
+                showNotification(title, text);
+                callbackContext.success("shown");
+                return true;
+            }
+        } catch (Exception e) {
+            callbackContext.error(e.getMessage());
+        }
+        return false;
+    }
+
+    private void requestPermission(CallbackContext cb) {
+        Context ctx = cordova.getActivity();
+        if (Build.VERSION.SDK_INT >= 33) {
+            if (ContextCompat.checkSelfPermission(ctx, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED) {
+                cb.success("granted");
+            } else {
+                permissionCallback = cb;
+                cordova.requestPermissions(this, 1001, new String[]{Manifest.permission.POST_NOTIFICATIONS});
+            }
+        } else {
+            cb.success("granted");
+        }
+    }
+
+    @Override
+    public void onRequestPermissionResult(int requestCode, String[] permissions, int[] grantResults) {
+        if (permissionCallback == null) return;
+        if (grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
+            permissionCallback.success("granted");
+        } else {
+            permissionCallback.error("denied");
+        }
+        permissionCallback = null;
+    }
+
+    private void showNotification(String title, String text) {
+        Context ctx = cordova.getActivity().getApplicationContext();
+        NotificationManager nm = (NotificationManager) ctx.getSystemService(Context.NOTIFICATION_SERVICE);
+
+        if (Build.VERSION.SDK_INT >= 26) {
+            NotificationChannel channel = new NotificationChannel(CHANNEL_ID, "Hamad Alnizar", NotificationManager.IMPORTANCE_DEFAULT);
+            channel.enableVibration(true);
+            nm.createNotificationChannel(channel);
+        }
+
+        int smallIcon = ctx.getResources().getIdentifier("ic_notification", "drawable", ctx.getPackageName());
+        if (smallIcon == 0) {
+            smallIcon = ctx.getResources().getIdentifier("ic_launcher", "mipmap", ctx.getPackageName());
+        }
+
+        Bitmap largeIcon = null;
+        try {
+            InputStream is = ctx.getAssets().open("www/icon.jpg");
+            largeIcon = BitmapFactory.decodeStream(is);
+            is.close();
+        } catch (Exception ignored) {}
+
+        Intent intent = new Intent(ctx, cordova.getActivity().getClass());
+        intent.setFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP);
+        PendingIntent pi = PendingIntent.getActivity(ctx, 0, intent, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+
+        NotificationCompat.Builder builder = new NotificationCompat.Builder(ctx, CHANNEL_ID)
+                .setSmallIcon(smallIcon)
+                .setContentTitle(title)
+                .setContentText(text)
+                .setAutoCancel(true)
+                .setContentIntent(pi);
+
+        if (largeIcon != null) {
+            builder.setLargeIcon(largeIcon);
+        }
+
+        try {
+            NotificationManagerCompat.from(ctx).notify((int) (System.currentTimeMillis() % 100000), builder.build());
+        } catch (SecurityException ignored) {}
+    }
+}
+XEOF
+
+      - name: Add Custom Notification Plugin
+        run: cordova plugin add ./custom-plugin
+
+      - name: Copy Icons And Splash To Android Project
+        run: |
+          ANDROID_RES="platforms/android/app/src/main/res"
+
+          mkdir -p $ANDROID_RES/mipmap-ldpi $ANDROID_RES/mipmap-mdpi $ANDROID_RES/mipmap-hdpi $ANDROID_RES/mipmap-xhdpi $ANDROID_RES/mipmap-xxhdpi $ANDROID_RES/mipmap-xxxhdpi
+          mkdir -p $ANDROID_RES/drawable
+          mkdir -p $ANDROID_RES/drawable-port-ldpi $ANDROID_RES/drawable-port-mdpi $ANDROID_RES/drawable-port-hdpi $ANDROID_RES/drawable-port-xhdpi $ANDROID_RES/drawable-port-xxhdpi $ANDROID_RES/drawable-port-xxxhdpi
+
+          cp res/icon/android/ldpi.png $ANDROID_RES/mipmap-ldpi/ic_launcher.png
+          cp res/icon/android/mdpi.png $ANDROID_RES/mipmap-mdpi/ic_launcher.png
+          cp res/icon/android/hdpi.png $ANDROID_RES/mipmap-hdpi/ic_launcher.png
+          cp res/icon/android/xhdpi.png $ANDROID_RES/mipmap-xhdpi/ic_launcher.png
+          cp res/icon/android/xxhdpi.png $ANDROID_RES/mipmap-xxhdpi/ic_launcher.png
+          cp res/icon/android/xxxhdpi.png $ANDROID_RES/mipmap-xxxhdpi/ic_launcher.png
+
+          cp res/icon/android/ic_notification.png $ANDROID_RES/drawable/ic_notification.png
+
+          cp res/screen/splash-ldpi.png $ANDROID_RES/drawable-port-ldpi/screen.png
+          cp res/screen/splash-mdpi.png $ANDROID_RES/drawable-port-mdpi/screen.png
+          cp res/screen/splash-hdpi.png $ANDROID_RES/drawable-port-hdpi/screen.png
+          cp res/screen/splash-xhdpi.png $ANDROID_RES/drawable-port-xhdpi/screen.png
+          cp res/screen/splash-xxhdpi.png $ANDROID_RES/drawable-port-xxhdpi/screen.png
+          cp res/screen/splash-xxxhdpi.png $ANDROID_RES/drawable-port-xxxhdpi/screen.png
 
       - name: Build Release APK
         run: cordova build android --release -- --packageType=apk
