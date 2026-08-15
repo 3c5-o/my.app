@@ -24,6 +24,22 @@ jobs:
         with:
           node-version: '20'
 
+      - name: Install ImageMagick
+        run: |
+          sudo apt-get update -y
+          sudo apt-get install -y imagemagick
+
+      - name: Generate Notification Icon
+        run: |
+          convert www/icon.jpg \
+            -resize 96x96 \
+            -gravity center \
+            -background none \
+            -extent 96x96 \
+            -threshold 50% \
+            -negate \
+            www/notify-icon.png
+
       - name: Install Cordova
         run: npm install -g cordova
 
@@ -32,6 +48,11 @@ jobs:
 
       - name: Add Android Platform
         run: cordova platform add android
+
+      - name: Copy Notification Icon
+        run: |
+          mkdir -p platforms/android/app/src/main/res/drawable
+          cp www/notify-icon.png platforms/android/app/src/main/res/drawable/ic_notification.png
 
       - name: Build Release APK
         run: cordova build android --release -- --packageType=apk
