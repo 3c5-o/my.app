@@ -29,6 +29,7 @@ body{
   min-height:100vh;
 }
 
+/* SPLASH */
 #splash{
   position:fixed;inset:0;z-index:9999;
   background:var(--bg);
@@ -41,7 +42,8 @@ body{
   width:110px;height:110px;border-radius:50%;
   border:2px solid var(--border);
   display:flex;align-items:center;justify-content:center;
-  position:relative;animation:pulse-ring 2s ease-in-out infinite;
+  position:relative;
+  animation:pulse-ring 2s ease-in-out infinite;
 }
 .splash-ring::before{
   content:'';position:absolute;inset:-8px;border-radius:50%;
@@ -69,6 +71,7 @@ body{
 @keyframes expandLine{to{width:120px}}
 @keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
 
+/* BACKGROUND */
 .bg-grid{
   position:fixed;inset:0;z-index:0;pointer-events:none;
   background-image:
@@ -80,6 +83,7 @@ body{
 .bg-glow.g1{width:500px;height:500px;top:-150px;right:-100px;background:rgba(201,168,76,.06)}
 .bg-glow.g2{width:400px;height:400px;bottom:-100px;left:-80px;background:rgba(100,80,200,.05)}
 
+/* MAIN */
 #main{
   opacity:0;transform:translateY(20px);
   transition:opacity 1s ease,transform 1s ease;
@@ -87,6 +91,7 @@ body{
 }
 #main.show{opacity:1;transform:translateY(0)}
 
+/* NAV */
 nav{
   position:fixed;top:0;left:0;right:0;z-index:100;
   padding:18px 40px;
@@ -108,6 +113,7 @@ nav{
 .nav-links a:hover{color:var(--gold)}
 .nav-links a:hover::after{width:100%}
 
+/* HERO */
 .hero{
   min-height:100vh;display:flex;align-items:center;justify-content:center;
   padding:120px 20px 60px;
@@ -176,6 +182,7 @@ nav{
   background:linear-gradient(90deg,transparent,var(--gold),transparent);
 }
 
+/* STATS */
 .stats{
   display:grid;grid-template-columns:repeat(3,1fr);gap:20px;
   max-width:700px;width:100%;margin:0 auto 70px;padding:0 20px;
@@ -189,6 +196,7 @@ nav{
 .stat-num{font-size:32px;font-weight:900;color:var(--gold);margin-bottom:6px}
 .stat-label{font-size:12px;color:var(--text-dim);font-weight:400;letter-spacing:.5px}
 
+/* SKILLS */
 .section{max-width:900px;margin:0 auto;padding:0 20px 80px}
 .section-title{font-size:26px;font-weight:800;text-align:center;margin-bottom:12px}
 .section-title span{color:var(--gold)}
@@ -209,6 +217,7 @@ nav{
 .skill-name{font-size:14px;font-weight:600}
 .skill-level{font-size:11px;color:var(--text-dim);font-weight:300}
 
+/* CONTACT */
 .contact-wrap{display:flex;flex-direction:column;align-items:center;gap:24px}
 .contact-card{
   display:flex;align-items:center;gap:16px;
@@ -221,6 +230,7 @@ nav{
 .contact-card i{font-size:22px;color:var(--gold)}
 .contact-card span{font-size:14px;font-weight:500}
 
+/* FOOTER */
 footer{
   text-align:center;padding:32px 20px;
   border-top:1px solid var(--border);
@@ -228,6 +238,7 @@ footer{
 }
 footer strong{color:var(--gold);font-weight:600}
 
+/* REVEAL */
 .reveal{opacity:0;transform:translateY(30px);transition:opacity .7s ease,transform .7s ease}
 .reveal.visible{opacity:1;transform:translateY(0)}
 
@@ -246,6 +257,7 @@ footer strong{color:var(--gold);font-weight:600}
 </head>
 <body>
 
+<!-- SPLASH -->
 <div id="splash">
   <div class="splash-ring">
     <span class="splash-letter">ح</span>
@@ -254,10 +266,12 @@ footer strong{color:var(--gold);font-weight:600}
   <div class="splash-line"></div>
 </div>
 
+<!-- BG -->
 <div class="bg-grid"></div>
 <div class="bg-glow g1"></div>
 <div class="bg-glow g2"></div>
 
+<!-- MAIN -->
 <div id="main">
 
   <nav>
@@ -288,7 +302,7 @@ footer strong{color:var(--gold);font-weight:600}
         أداء عالٍ، وتفاصيل دقيقة تصنع الفرق بين موقع عادي وتجربة لا تُنسى.
       </p>
       <div class="hero-btns">
-        <a href="https://www.instagram.com/3c5_o?igsh=YTBwY3NxdndoMzE5" target="_blank" class="btn btn-primary ext-link">
+        <a href="https://www.instagram.com/3c5_o?igsh=YTBwY3NxdndoMzE5" target="_blank" class="btn btn-primary">
           <i class="fa-brands fa-instagram"></i>
           تابعني
         </a>
@@ -352,7 +366,7 @@ footer strong{color:var(--gold);font-weight:600}
     <h2 class="section-title">تواصل <span>معي</span></h2>
     <p class="section-sub">يسعدني العمل على مشروعك القادم</p>
     <div class="contact-wrap">
-      <a href="https://www.instagram.com/3c5_o?igsh=YTBwY3NxdndoMzE5" target="_blank" class="contact-card ext-link">
+      <a href="https://www.instagram.com/3c5_o?igsh=YTBwY3NxdndoMzE5" target="_blank" class="contact-card">
         <i class="fa-brands fa-instagram"></i>
         <span>3c5_o@</span>
       </a>
@@ -410,7 +424,7 @@ document.querySelectorAll('a[href^="#"]').forEach(function(a){
   });
 });
 
-/* ══════════ فتح الروابط الخارجية في المتصفح ══════════ */
+/* فتح الروابط الخارجية في متصفح الهاتف */
 document.addEventListener('click',function(e){
   var link=e.target.closest('a');
   if(!link)return;
@@ -426,40 +440,27 @@ document.addEventListener('click',function(e){
   }
 },true);
 
-/* ══════════ الإشعارات ══════════ */
+/* الإشعارات - الإضافة المخصصة المتوافقة */
 document.addEventListener('deviceready',function(){
 
-  if(typeof cordova!=='undefined' && cordova.plugins && cordova.plugins.notification){
+  if(window.hamadNotification){
 
-    cordova.plugins.notification.local.requestPermission(function(granted){
+    hamadNotification.requestPermission(function(result){
 
-      if(granted){
-
-        cordova.plugins.notification.local.schedule({
-          id:1,
-          title:'Hamad Alnizar',
-          text:'أهلاً وسهلاً بك في تطبيق حمد النزار',
-          smallIcon:'res://ic_notification',
-          icon:'file://icon.jpg',
-          trigger:{at:new Date()},
-          vibrate:true,
-          priority:2
-        });
+      if(result==='granted'){
 
         setTimeout(function(){
-          cordova.plugins.notification.local.schedule({
-            id:2,
-            title:'مرحباً بك',
-            text:'تصفّح أعمال حمد النزار وابقَ على تواصل',
-            smallIcon:'res://ic_notification',
-            icon:'file://icon.jpg',
-            trigger:{at:new Date(new Date().getTime()+5000)},
-            vibrate:true
-          });
-        },100);
+          hamadNotification.notify('Hamad Alnizar','أهلاً وسهلاً بك في تطبيق حمد النزار');
+        },3000);
+
+        setTimeout(function(){
+          hamadNotification.notify('مرحباً بك','تصفّح أعمال حمد النزار وابقَ على تواصل');
+        },8000);
 
       }
-    });
+
+    },function(){});
+
   }
 
 },false);
