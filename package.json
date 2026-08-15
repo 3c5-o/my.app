@@ -14,9 +14,7 @@
     "cordova-plugin-splashscreen": "^6.0.0",
     "cordova-plugin-statusbar": "^4.0.0",
     "cordova-plugin-inappbrowser": "^6.0.0",
-    "cordova-plugin-local-notification": "^0.9.0-beta.3",
-    "cordova-plugin-device": "^3.0.0",
-    "cordova-plugin-badge": "^0.8.8"
+    "cordova-plugin-device": "^3.0.0"
   },
   "cordova": {
     "platforms": [
@@ -26,9 +24,7 @@
       "cordova-plugin-splashscreen": {},
       "cordova-plugin-statusbar": {},
       "cordova-plugin-inappbrowser": {},
-      "cordova-plugin-local-notification": {},
-      "cordova-plugin-device": {},
-      "cordova-plugin-badge": {}
+      "cordova-plugin-device": {}
     }
   }
 }
