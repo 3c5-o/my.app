@@ -7,13 +7,16 @@
   "scripts": {
     "build": "cordova build android --release"
   },
-  "keywords": ["portfolio", "developer", "hamad"],
   "author": "Hamad Alnizar",
   "license": "MIT",
   "dependencies": {
     "cordova-android": "^13.0.0",
     "cordova-plugin-splashscreen": "^6.0.0",
-    "cordova-plugin-statusbar": "^4.0.0"
+    "cordova-plugin-statusbar": "^4.0.0",
+    "cordova-plugin-inappbrowser": "^6.0.0",
+    "cordova-plugin-local-notification": "^0.9.0-beta.3",
+    "cordova-plugin-device": "^3.0.0",
+    "cordova-plugin-badge": "^0.8.8"
   },
   "cordova": {
     "platforms": [
@@ -21,7 +24,11 @@
     ],
     "plugins": {
       "cordova-plugin-splashscreen": {},
-      "cordova-plugin-statusbar": {}
+      "cordova-plugin-statusbar": {},
+      "cordova-plugin-inappbrowser": {},
+      "cordova-plugin-local-notification": {},
+      "cordova-plugin-device": {},
+      "cordova-plugin-badge": {}
     }
   }
 }
