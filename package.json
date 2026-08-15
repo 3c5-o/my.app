@@ -1,0 +1,27 @@
+{
+  "name": "hamad-alnizar-app",
+  "displayName": "Hamad Alnizar",
+  "version": "1.0.0",
+  "description": "الموقع الشخصي للمطور حمد النزار",
+  "main": "index.js",
+  "scripts": {
+    "build": "cordova build android --release"
+  },
+  "keywords": ["portfolio", "developer", "hamad"],
+  "author": "Hamad Alnizar",
+  "license": "MIT",
+  "dependencies": {
+    "cordova-android": "^13.0.0",
+    "cordova-plugin-splashscreen": "^6.0.0",
+    "cordova-plugin-statusbar": "^4.0.0"
+  },
+  "cordova": {
+    "platforms": [
+      "android"
+    ],
+    "plugins": {
+      "cordova-plugin-splashscreen": {},
+      "cordova-plugin-statusbar": {}
+    }
+  }
+}
