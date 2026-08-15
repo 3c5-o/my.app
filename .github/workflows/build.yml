@@ -1,0 +1,65 @@
+name: Build APK
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install Cordova
+        run: npm install -g cordova
+
+      - name: Install Dependencies
+        run: npm install
+
+      - name: Add Android Platform
+        run: cordova platform add android
+
+      - name: Build Release APK
+        run: cordova build android --release -- --packageType=apk
+
+      - name: Generate Keystore
+        run: |
+          keytool -genkeypair -v \
+            -keystore hamad.keystore \
+            -alias hamad \
+            -keyalg RSA \
+            -keysize 2048 \
+            -validity 10000 \
+            -storepass hamad123 \
+            -keypass hamad123 \
+            -dname "CN=Hamad Alnizar, OU=Dev, O=Hamad, L=City, C=IQ"
+
+      - name: Sign APK
+        run: |
+          APK_PATH="platforms/android/app/build/outputs/apk/release/app-release-unsigned.apk"
+          $ANDROID_HOME/build-tools/34.0.0/apksigner sign \
+            --ks hamad.keystore \
+            --ks-pass pass:hamad123 \
+            --key-pass pass:hamad123 \
+            --out platforms/android/app/build/outputs/apk/release/HamadAlnizar.apk \
+            "$APK_PATH"
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: HamadAlnizar-APK
+          path: platforms/android/app/build/outputs/apk/release/HamadAlnizar.apk
