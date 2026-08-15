@@ -41,6 +41,6 @@
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
 
     <!-- أيقونة التطبيق -->
-    <icon src="www/icon.png" />
+    <icon src="www/icon.jpg" />
 
 </widget>
