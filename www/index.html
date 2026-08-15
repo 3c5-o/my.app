@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>حمد النزار | مطوّر</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#0a0a0f;
+  --bg2:#111118;
+  --gold:#c9a84c;
+  --gold-light:#e8d48b;
+  --gold-dark:#8a6d2b;
+  --text:#f0ece2;
+  --text-dim:#8a8a9a;
+  --glass:rgba(255,255,255,.04);
+  --border:rgba(201,168,76,.15);
+}
+html{scroll-behavior:smooth}
+body{
+  font-family:'Tajawal',sans-serif;
+  background:var(--bg);
+  color:var(--text);
+  overflow-x:hidden;
+  min-height:100vh;
+}
+
+/* ══════════ SPLASH ══════════ */
+#splash{
+  position:fixed;inset:0;z-index:9999;
+  background:var(--bg);
+  display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+  transition:opacity .8s ease,visibility .8s ease;
+}
+#splash.hide{opacity:0;visibility:hidden;pointer-events:none}
+.splash-ring{
+  width:110px;height:110px;border-radius:50%;
+  border:2px solid var(--border);
+  display:flex;align-items:center;justify-content:center;
+  position:relative;
+  animation:pulse-ring 2s ease-in-out infinite;
+}
+.splash-ring::before{
+  content:'';position:absolute;inset:-8px;border-radius:50%;
+  border:1px solid rgba(201,168,76,.08);
+  animation:spin-slow 6s linear infinite;
+}
+.splash-ring::after{
+  content:'';position:absolute;inset:-16px;border-radius:50%;
+  border:1px dashed rgba(201,168,76,.06);
+  animation:spin-slow 10s linear infinite reverse;
+}
+.splash-letter{
+  font-size:42px;font-weight:900;color:var(--gold);
+  letter-spacing:2px;
+}
+.splash-name{
+  margin-top:28px;font-size:15px;font-weight:300;
+  color:var(--text-dim);letter-spacing:6px;
+  text-transform:uppercase;
+  animation:fadeUp 1s ease .3s both;
+}
+.splash-line{
+  width:0;height:1px;background:linear-gradient(90deg,transparent,var(--gold),transparent);
+  margin-top:16px;animation:expandLine 1.5s ease .5s both;
+}
+@keyframes pulse-ring{0%,100%{box-shadow:0 0 0 0 rgba(201,168,76,.1)}50%{box-shadow:0 0 40px 4px rgba(201,168,76,.08)}}
+@keyframes spin-slow{to{transform:rotate(360deg)}}
+@keyframes expandLine{to{width:120px}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+
+/* ══════════ BACKGROUND ══════════ */
+.bg-grid{
+  position:fixed;inset:0;z-index:0;pointer-events:none;
+  background-image:
+    linear-gradient(rgba(201,168,76,.03) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(201,168,76,.03) 1px,transparent 1px);
+  background-size:60px 60px;
+}
+.bg-glow{
+  position:fixed;z-index:0;pointer-events:none;border-radius:50%;filter:blur(120px);
+}
+.bg-glow.g1{width:500px;height:500px;top:-150px;right:-100px;background:rgba(201,168,76,.06)}
+.bg-glow.g2{width:400px;height:400px;bottom:-100px;left:-80px;background:rgba(100,80,200,.05)}
+
+/* ══════════ MAIN ══════════ */
+#main{
+  opacity:0;transform:translateY(20px);
+  transition:opacity 1s ease,transform 1s ease;
+  position:relative;z-index:1;
+}
+#main.show{opacity:1;transform:translateY(0)}
+
+/* NAV */
+nav{
+  position:fixed;top:0;left:0;right:0;z-index:100;
+  padding:18px 40px;
+  display:flex;align-items:center;justify-content:space-between;
+  background:rgba(10,10,15,.7);backdrop-filter:blur(20px);
+  border-bottom:1px solid var(--border);
+}
+.nav-logo{
+  font-size:18px;font-weight:800;color:var(--gold);
+  letter-spacing:1px;
+}
+.nav-logo span{color:var(--text);font-weight:300}
+.nav-links{display:flex;gap:28px;align-items:center}
+.nav-links a{
+  color:var(--text-dim);text-decoration:none;font-size:13px;
+  font-weight:500;letter-spacing:.5px;transition:color .3s;
+  position:relative;
+}
+.nav-links a::after{
+  content:'';position:absolute;bottom:-4px;right:0;width:0;height:1px;
+  background:var(--gold);transition:width .3s;
+}
+.nav-links a:hover{color:var(--gold)}
+.nav-links a:hover::after{width:100%}
+
+/* HERO */
+.hero{
+  min-height:100vh;display:flex;align-items:center;justify-content:center;
+  padding:120px 20px 60px;
+}
+.hero-inner{
+  max-width:900px;width:100%;
+  display:flex;flex-direction:column;align-items:center;text-align:center;
+}
+
+/* AVATAR */
+.avatar-wrap{position:relative;margin-bottom:36px}
+.avatar-ring{
+  width:180px;height:180px;border-radius:50%;padding:4px;
+  background:conic-gradient(var(--gold-dark),var(--gold),var(--gold-light),var(--gold-dark));
+  animation:ring-rotate 5s linear infinite;
+}
+@keyframes ring-rotate{to{filter:hue-rotate(15deg)}}
+.avatar-ring img{
+  width:100%;height:100%;border-radius:50%;object-fit:cover;
+  border:4px solid var(--bg);
+  display:block;
+}
+.avatar-status{
+  position:absolute;bottom:12px;left:12px;
+  width:18px;height:18px;border-radius:50%;
+  background:#2ecc71;border:3px solid var(--bg);
+  animation:status-pulse 2s ease infinite;
+}
+@keyframes status-pulse{0%,100%{box-shadow:0 0 0 0 rgba(46,204,113,.3)}50%{box-shadow:0 0 0 6px rgba(46,204,113,0)}}
+
+/* TEXT */
+.hero-badge{
+  display:inline-flex;align-items:center;gap:8px;
+  padding:6px 18px;border-radius:40px;
+  background:var(--glass);border:1px solid var(--border);
+  font-size:12px;color:var(--gold);font-weight:500;
+  letter-spacing:1px;margin-bottom:20px;
+}
+.hero-badge i{font-size:10px}
+.hero-name{
+  font-size:clamp(36px,7vw,64px);font-weight:900;
+  line-height:1.2;margin-bottom:8px;
+  background:linear-gradient(135deg,var(--text) 40%,var(--gold));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  background-clip:text;
+}
+.hero-title{
+  font-size:clamp(16px,3vw,22px);font-weight:300;
+  color:var(--text-dim);margin-bottom:24px;letter-spacing:1px;
+}
+.hero-title strong{color:var(--gold);font-weight:600}
+.hero-desc{
+  max-width:520px;font-size:15px;line-height:1.9;
+  color:var(--text-dim);font-weight:300;margin-bottom:36px;
+}
+
+/* BUTTONS */
+.hero-btns{display:flex;gap:16px;flex-wrap:wrap;justify-content:center}
+.btn{
+  display:inline-flex;align-items:center;gap:10px;
+  padding:14px 32px;border-radius:12px;
+  font-family:'Tajawal',sans-serif;font-size:14px;font-weight:600;
+  text-decoration:none;transition:all .35s ease;
+  cursor:pointer;border:none;letter-spacing:.5px;
+}
+.btn-primary{
+  background:linear-gradient(135deg,var(--gold-dark),var(--gold));
+  color:var(--bg);
+  box-shadow:0 4px 24px rgba(201,168,76,.25);
+}
+.btn-primary:hover{
+  transform:translateY(-3px);
+  box-shadow:0 8px 36px rgba(201,168,76,.35);
+}
+.btn-outline{
+  background:transparent;color:var(--gold);
+  border:1px solid var(--border);
+}
+.btn-outline:hover{
+  background:rgba(201,168,76,.06);
+  border-color:var(--gold);
+  transform:translateY(-3px);
+}
+
+/* DIVIDER */
+.section-divider{
+  width:60px;height:1px;margin:0 auto 60px;
+  background:linear-gradient(90deg,transparent,var(--gold),transparent);
+}
+
+/* STATS */
+.stats{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:20px;
+  max-width:700px;width:100%;margin:0 auto 70px;padding:0 20px;
+}
+.stat-card{
+  background:var(--glass);border:1px solid var(--border);
+  border-radius:16px;padding:28px 16px;text-align:center;
+  transition:all .35s ease;
+}
+.stat-card:hover{
+  border-color:rgba(201,168,76,.35);
+  transform:translateY(-4px);
+  box-shadow:0 12px 40px rgba(0,0,0,.3);
+}
+.stat-num{
+  font-size:32px;font-weight:900;color:var(--gold);
+  margin-bottom:6px;
+}
+.stat-label{font-size:12px;color:var(--text-dim);font-weight:400;letter-spacing:.5px}
+
+/* SKILLS */
+.section{max-width:900px;margin:0 auto;padding:0 20px 80px}
+.section-title{
+  font-size:26px;font-weight:800;text-align:center;margin-bottom:12px;
+}
+.section-title span{color:var(--gold)}
+.section-sub{
+  text-align:center;font-size:14px;color:var(--text-dim);
+  font-weight:300;margin-bottom:40px;
+}
+.skills-grid{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));
+  gap:16px;
+}
+.skill-card{
+  background:var(--glass);border:1px solid var(--border);
+  border-radius:14px;padding:24px 20px;
+  display:flex;align-items:center;gap:16px;
+  transition:all .35s ease;
+}
+.skill-card:hover{
+  border-color:rgba(201,168,76,.3);
+  background:rgba(201,168,76,.04);
+  transform:translateY(-3px);
+}
+.skill-icon{
+  width:44px;height:44px;border-radius:12px;
+  background:linear-gradient(135deg,rgba(201,168,76,.12),rgba(201,168,76,.04));
+  display:flex;align-items:center;justify-content:center;
+  color:var(--gold);font-size:18px;flex-shrink:0;
+}
+.skill-name{font-size:14px;font-weight:600}
+.skill-level{font-size:11px;color:var(--text-dim);font-weight:300}
+
+/* CONTACT */
+.contact-wrap{
+  display:flex;flex-direction:column;align-items:center;gap:24px;
+}
+.contact-card{
+  display:flex;align-items:center;gap:16px;
+  background:var(--glass);border:1px solid var(--border);
+  border-radius:16px;padding:20px 32px;
+  text-decoration:none;color:var(--text);
+  transition:all .35s ease;min-width:280px;justify-content:center;
+}
+.contact-card:hover{
+  border-color:var(--gold);
+  transform:translateY(-3px);
+  box-shadow:0 8px 32px rgba(201,168,76,.12);
+}
+.contact-card i{font-size:22px;color:var(--gold)}
+.contact-card span{font-size:14px;font-weight:500}
+
+/* FOOTER */
+footer{
+  text-align:center;padding:32px 20px;
+  border-top:1px solid var(--border);
+  font-size:12px;color:var(--text-dim);font-weight:300;
+  letter-spacing:1px;
+}
+footer strong{color:var(--gold);font-weight:600}
+
+/* SCROLL REVEAL */
+.reveal{
+  opacity:0;transform:translateY(30px);
+  transition:opacity .7s ease,transform .7s ease;
+}
+.reveal.visible{opacity:1;transform:translateY(0)}
+
+/* RESPONSIVE */
+@media(max-width:600px){
+  nav{padding:14px 20px}
+  .nav-links{gap:16px}
+  .nav-links a{font-size:12px}
+  .stats{grid-template-columns:repeat(3,1fr);gap:10px}
+  .stat-card{padding:20px 8px}
+  .stat-num{font-size:24px}
+  .avatar-ring{width:140px;height:140px}
+  .hero{padding-top:100px}
+  .skills-grid{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<!-- SPLASH -->
+<div id="splash">
+  <div class="splash-ring">
+    <span class="splash-letter">ح</span>
+  </div>
+  <div class="splash-name">حمد النزار</div>
+  <div class="splash-line"></div>
+</div>
+
+<!-- BG -->
+<div class="bg-grid"></div>
+<div class="bg-glow g1"></div>
+<div class="bg-glow g2"></div>
+
+<!-- MAIN -->
+<div id="main">
+
+  <nav>
+    <div class="nav-logo">حمد <span>النزار</span></div>
+    <div class="nav-links">
+      <a href="#home">الرئيسية</a>
+      <a href="#skills">المهارات</a>
+      <a href="#contact">تواصل</a>
+    </div>
+  </nav>
+
+  <!-- HERO -->
+  <section class="hero" id="home">
+    <div class="hero-inner">
+      <div class="avatar-wrap">
+        <div class="avatar-ring">
+          <img src="https://k.top4top.io/p_3878l69b81.jpg" alt="حمد النزار">
+        </div>
+        <div class="avatar-status"></div>
+      </div>
+      <div class="hero-badge">
+        <i class="fa-solid fa-circle"></i>
+        متاح للتعاون
+      </div>
+      <h1 class="hero-name">حمد النزار</h1>
+      <p class="hero-title">مطوّر تطبيقات <strong>ويب</strong> وواجهات رقمية</p>
+      <p class="hero-desc">
+        أُحوّل الأفكار إلى تجارب رقمية متكاملة. أُركّز على بناء واجهات أنيقة،
+        أداء عالٍ، وتفاصيل دقيقة تصنع الفرق بين موقع عادي وتجربة لا تُنسى.
+      </p>
+      <div class="hero-btns">
+        <a href="https://www.instagram.com/3c5_o?igsh=YTBwY3NxdndoMzE5" target="_blank" class="btn btn-primary">
+          <i class="fa-brands fa-instagram"></i>
+          تابعني
+        </a>
+        <a href="#contact" class="btn btn-outline">
+          <i class="fa-solid fa-paper-plane"></i>
+          تواصل معي
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- STATS -->
+  <div class="stats reveal">
+    <div class="stat-card">
+      <div class="stat-num" data-target="50">0</div>
+      <div class="stat-label">مشروع منجز</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num" data-target="3">0</div>
+      <div class="stat-label">سنوات خبرة</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num" data-target="100">0</div>
+      <div class="stat-label">نسبة الرضا %</div>
+    </div>
+  </div>
+
+  <div class="section-divider"></div>
+
+  <!-- SKILLS -->
+  <section class="section reveal" id="skills">
+    <h2 class="section-title">المهارات <span>التقنية</span></h2>
+    <p class="section-sub">الأدوات التي أبني بها كل مشروع</p>
+    <div class="skills-grid">
+      <div class="skill-card">
+        <div class="skill-icon"><i class="fa-brands fa-html5"></i></div>
+        <div>
+          <div class="skill-name">HTML5</div>
+          <div class="skill-level">هيكلية متقدمة</div>
+        </div>
+      </div>
+      <div class="skill-card">
+        <div class="skill-icon"><i class="fa-brands fa-css3-alt"></i></div>
+        <div>
+          <div class="skill-name">CSS3</div>
+          <div class="skill-level">تصميم متجاوب</div>
+        </div>
+      </div>
+      <div class="skill-card">
+        <div class="skill-icon"><i class="fa-brands fa-js"></i></div>
+        <div>
+          <div class="skill-name">JavaScript</div>
+          <div class="skill-level">تفاعل ديناميكي</div>
+        </div>
+      </div>
+      <div class="skill-card">
+        <div class="skill-icon"><i class="fa-solid fa-mobile-screen"></i></div>
+        <div>
+          <div class="skill-name">تطبيقات ويب</div>
+          <div class="skill-level">تجربة مستخدم سلسة</div>
+        </div>
+      </div>
+      <div class="skill-card">
+        <div class="skill-icon"><i class="fa-solid fa-palette"></i></div>
+        <div>
+          <div class="skill-name">UI / UX</div>
+          <div class="skill-level">تصميم واجهات فخمة</div>
+        </div>
+      </div>
+      <div class="skill-card">
+        <div class="skill-icon"><i class="fa-brands fa-github"></i></div>
+        <div>
+          <div class="skill-name">GitHub</div>
+          <div class="skill-level">إدارة مشاريع</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONTACT -->
+  <section class="section reveal" id="contact">
+    <h2 class="section-title">تواصل <span>معي</span></h2>
+    <p class="section-sub">يسعدني العمل على مشروعك القادم</p>
+    <div class="contact-wrap">
+      <a href="https://www.instagram.com/3c5_o?igsh=YTBwY3NxdndoMzE5" target="_blank" class="contact-card">
+        <i class="fa-brands fa-instagram"></i>
+        <span>3c5_o@</span>
+      </a>
+    </div>
+  </section>
+
+  <footer>
+    صُمّم وبُني بواسطة <strong>حمد النزار</strong> &mdash; 2026
+  </footer>
+
+</div>
+
+<script>
+/* SPLASH → MAIN */
+window.addEventListener('load',()=>{
+  setTimeout(()=>{
+    document.getElementById('splash').classList.add('hide');
+    document.getElementById('main').classList.add('show');
+  },2000);
+});
+
+/* SCROLL REVEAL */
+const obs=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting){e.target.classList.add('visible');obs.unobserve(e.target)}
+  });
+},{threshold:.15});
+document.querySelectorAll('.reveal').forEach(el=>obs.observe(el));
+
+/* COUNTER ANIMATION */
+const cObs=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting){
+      const el=e.target;
+      const target=+el.dataset.target;
+      let cur=0;
+      const step=Math.ceil(target/40);
+      const timer=setInterval(()=>{
+        cur+=step;
+        if(cur>=target){cur=target;clearInterval(timer)}
+        el.textContent=cur;
+      },30);
+      cObs.unobserve(el);
+    }
+  });
+},{threshold:.5});
+document.querySelectorAll('.stat-num').forEach(el=>cObs.observe(el));
+
+/* SMOOTH NAV */
+document.querySelectorAll('a[href^="#"]').forEach(a=>{
+  a.addEventListener('click',e=>{
+    e.preventDefault();
+    const t=document.querySelector(a.getAttribute('href'));
+    if(t)t.scrollIntoView({behavior:'smooth'});
+  });
+});
+</script>
+</body>
+</html>
